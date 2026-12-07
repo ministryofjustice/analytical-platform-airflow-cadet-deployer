@@ -1,7 +1,7 @@
 #checkov:skip=CKV_DOCKER_2: HEALTHCHECK not required - This is a utility container
 #checkov:skip=CKV_DOCKER_3: USER is set in the base image (https://github.com/ministryofjustice/analytical-platform-airflow-python-base/blob/main/Dockerfile#L135)
 
-FROM ghcr.io/ministryofjustice/analytical-platform-airflow-python-base:1.63.0@sha256:8e77cc9db69c37d106f75e38267faf2a279eedfd99b5dcde93a8cb7ab76ac7c7
+FROM ghcr.io/ministryofjustice/analytical-platform-airflow-python-base:1.64.0@sha256:f3215c7687535a6c8a07f92d424206a0731140f9a86dac5544e1b964ca16e62e
 
 ARG MOJAP_IMAGE_VERSION="default"
 ENV MOJAP_IMAGE_VERSION=${MOJAP_IMAGE_VERSION} \
