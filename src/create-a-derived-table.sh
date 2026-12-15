@@ -180,7 +180,7 @@ function export_run_artefacts() {
     echo "Skipping export of run artefacts for project sdp_tables"
     return 0
   elif [ "${DBT_PROJECT}" = "hmpps_electronic_monitoring_data_tables" ]; then
-    if [ "${BRANCH_NAME}" = "main" || "${BRANCH_NAME}" == ^em/week** ]; then
+    if [ "${BRANCH_NAME}" = "main" ] || [ "${BRANCH_NAME}" == ^em/week** ]; then
       python "${REPOSITORY_PATH}/scripts/export_run_artefacts.py"
     else
       echo "Skipping export of run artefacts for dev run"
