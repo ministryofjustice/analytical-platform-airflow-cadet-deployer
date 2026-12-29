@@ -44,6 +44,9 @@ function run_dbt() {
     echo "Running full refresh..."
     DBT_COMMAND+=(--full-refresh)
   fi
+  if [ -n "${EXCLUDE}" ]; then
+    DBT_COMMAND+=(--exclude "${EXCLUDE}")
+  fi
   if [ -n "${VARS}" ]; then
     DBT_COMMAND+=(--vars "${VARS}")
   fi
