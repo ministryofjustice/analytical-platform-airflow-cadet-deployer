@@ -27,6 +27,7 @@ export RUN_UNIT_TESTS="${RUN_UNIT_TESTS:-false}"
 export DEPLOY_MODIFIED_SEEDS="${DEPLOY_MODIFIED_SEEDS:-false}"
 export DBT_STATE_DIR="${DBT_STATE_DIR:-"./state"}"
 export CHECK_DUAL_MATERIALIZATION="${CHECK_DUAL_MATERIALIZATION:-false}"
+export EXCLUDE="${EXCLUDE:-}"
 
 function run_dbt() {
   local max_retries=3
