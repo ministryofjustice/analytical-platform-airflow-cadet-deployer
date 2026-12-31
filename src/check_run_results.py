@@ -123,12 +123,13 @@ def _download_run_results_from_s3(
     deploy_env: str,
     workflow_name: str,
     bucket: str,
+    stage: str | None = None,
 ) -> list[dict]:
     """Download run_results files from S3 and return parsed JSON objects."""
     if bucket == DEFAULT_S3_BUCKET:
         prefix = f"{deploy_env}/run_artefacts/{workflow_name}/latest/target/"
     elif "emds" in bucket:
-        prefix = f"em_data_artefacts/{deploy_env}/run_artefacts/{workflow_name}/latest/target/"
+        prefix = f"em_data_artefacts/{deploy_env}/run_artefacts/{workflow_name}/latest/{stage}/target/"
     else:
         prefix = f"data/{deploy_env}/run_artefacts/{workflow_name}/latest/target/"
     client = boto3.client("s3")
@@ -179,6 +180,7 @@ def assert_success(
     bucket: str,
     deploy_env: str | None = None,
     workflow_name: str | None = None,
+    stage: str | None = None,
 ) -> None:
     """Assert that all unique_ids have a final status of 'success'."""
     unique_ids = list(unique_ids)
@@ -189,7 +191,7 @@ def assert_success(
             "DEPLOY_ENV and WORKFLOW_NAME are required to locate run_results files."
         )
 
-    run_results_list = _download_run_results_from_s3(deploy_env, workflow_name, bucket)
+    run_results_list = _download_run_results_from_s3(deploy_env, workflow_name, bucket, stage)
 
     for run_results in run_results_list:
         statuses = _index_statuses(run_results)
@@ -229,6 +231,7 @@ def assert_all_models_tests_success(
     bucket: str,
     deploy_env: str | None = None,
     workflow_name: str | None = None,
+    stage: str | None = None,
 ) -> None:
     """Assert that every model and test node in run_results finished with status 'success'."""
     if not deploy_env or not workflow_name:
@@ -236,7 +239,7 @@ def assert_all_models_tests_success(
             "DEPLOY_ENV and WORKFLOW_NAME are required to locate run_results files."
         )
 
-    run_results_list = _download_run_results_from_s3(deploy_env, workflow_name, bucket)
+    run_results_list = _download_run_results_from_s3(deploy_env, workflow_name, bucket, stage)
 
     # Build the final status for each model/test node across all run_results
     # files (later files override earlier ones, matching retry semantics).
@@ -331,6 +334,7 @@ def main() -> int:
     deploy_env = os.environ.get("DEPLOY_ENV")
     workflow_name = os.environ.get("WORKFLOW_NAME")
     bucket = os.environ.get("S3_BUCKET") or DEFAULT_S3_BUCKET
+    stage = os.environ.get("STAGE")
     LOGGER.info(
         "Loaded env DEPLOY_ENV=%s WORKFLOW_NAME=%s S3_BUCKET=%s",
         deploy_env,
@@ -344,6 +348,7 @@ def main() -> int:
             bucket=bucket,
             deploy_env=deploy_env,
             workflow_name=workflow_name,
+            stage=stage,
         )
         LOGGER.info("Validation completed")
         return 0
@@ -381,6 +386,7 @@ def main() -> int:
         bucket=bucket,
         deploy_env=deploy_env,
         workflow_name=workflow_name,
+        stage=stage,
     )
     LOGGER.info("Validation completed")
     return 0
