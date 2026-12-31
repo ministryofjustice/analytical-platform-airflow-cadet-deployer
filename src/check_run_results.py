@@ -133,9 +133,10 @@ def _download_run_results_from_s3(
     else:
         prefix = f"data/{deploy_env}/run_artefacts/{workflow_name}/latest/target/"
     client = boto3.client("s3")
-    paginator = client.get_paginator("list_objects_v2")
     keys: list[str] = []
-    for page in paginator.paginate(Bucket=bucket, Prefix=prefix):
+    for page in client.get_paginator("list_objects_v2").paginate(
+        Bucket=bucket, Prefix=prefix
+    ):
         for item in page.get("Contents", []):
             key = item.get("Key")
             if not key:
@@ -191,7 +192,9 @@ def assert_success(
             "DEPLOY_ENV and WORKFLOW_NAME are required to locate run_results files."
         )
 
-    run_results_list = _download_run_results_from_s3(deploy_env, workflow_name, bucket, stage)
+    run_results_list = _download_run_results_from_s3(
+        deploy_env, workflow_name, bucket, stage
+    )
 
     for run_results in run_results_list:
         statuses = _index_statuses(run_results)
@@ -239,7 +242,9 @@ def assert_all_models_tests_success(
             "DEPLOY_ENV and WORKFLOW_NAME are required to locate run_results files."
         )
 
-    run_results_list = _download_run_results_from_s3(deploy_env, workflow_name, bucket, stage)
+    run_results_list = _download_run_results_from_s3(
+        deploy_env, workflow_name, bucket, stage
+    )
 
     # Build the final status for each model/test node across all run_results
     # files (later files override earlier ones, matching retry semantics).
