@@ -27,6 +27,8 @@ export RUN_UNIT_TESTS="${RUN_UNIT_TESTS:-false}"
 export DEPLOY_MODIFIED_SEEDS="${DEPLOY_MODIFIED_SEEDS:-false}"
 export DBT_STATE_DIR="${DBT_STATE_DIR:-"./state"}"
 export CHECK_DUAL_MATERIALIZATION="${CHECK_DUAL_MATERIALIZATION:-false}"
+export EXCLUDE="${EXCLUDE:-}"
+export STAGE="${STAGE:-}"
 
 function run_dbt() {
   local max_retries=3
@@ -44,6 +46,10 @@ function run_dbt() {
     echo "Running full refresh..."
     DBT_COMMAND+=(--full-refresh)
   fi
+  if [ -n "${EXCLUDE}" ]; then
+    echo "Excluding: ${EXCLUDE}..."
+    DBT_COMMAND+=(--exclude "${EXCLUDE}")
+  fi
   if [ -n "${VARS}" ]; then
     DBT_COMMAND+=(--vars "${VARS}")
   fi
@@ -54,6 +60,9 @@ function run_dbt() {
     fi
     if [ "${FULL_REFRESH}" = "True" ]; then
       COMPILE_COMMAND+=(--full-refresh)
+    fi
+    if [ -n "${EXCLUDE}" ]; then
+      DBT_COMMAND+=(--exclude "${EXCLUDE}")
     fi
     if [ -n "${VARS}" ]; then
       COMPILE_COMMAND+=(--vars "${VARS}")
@@ -294,7 +303,7 @@ if [ "${CHECK_DUAL_MATERIALIZATION}" = "True" ]; then
   set_dual_materialization_env_vars
 fi
 
-echo "Running in mode [ ${MODE} ] for project [ ${DBT_PROJECT} ] to environment [ ${DEPLOY_ENV} ] with select criteria [ ${DBT_SELECT_CRITERIA} ] and thread count [ ${THREAD_COUNT} ] and vars [ ${VARS:-none} ]"
+echo "Running in mode [ ${MODE} ] for project [ ${DBT_PROJECT} ] to environment [ ${DEPLOY_ENV} ] with select criteria [ ${DBT_SELECT_CRITERIA} ], excluding [ ${EXCLUDE} ] and thread count [ ${THREAD_COUNT} ] and vars [ ${VARS:-none} ]"
 
 # Always import run artefacts
 import_run_artefacts
