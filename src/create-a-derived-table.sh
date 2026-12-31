@@ -27,6 +27,7 @@ export RUN_UNIT_TESTS="${RUN_UNIT_TESTS:-false}"
 export DEPLOY_MODIFIED_SEEDS="${DEPLOY_MODIFIED_SEEDS:-false}"
 export DBT_STATE_DIR="${DBT_STATE_DIR:-"./state"}"
 export CHECK_DUAL_MATERIALIZATION="${CHECK_DUAL_MATERIALIZATION:-false}"
+export BRANCH_NAME="${BRANCH_NAME:-main}"
 
 function run_dbt() {
   local max_retries=3
@@ -178,6 +179,12 @@ function export_run_artefacts() {
   if [ "${DBT_PROJECT}" = "sdp_tables" ]; then
     echo "Skipping export of run artefacts for project sdp_tables"
     return 0
+  elif [ "${DBT_PROJECT}" = "hmpps_electronic_monitoring_data_tables" ]; then
+    if [ "${BRANCH_NAME}" = "main" ] || [[ "${BRANCH_NAME}" == ^em/week** ]]; then
+      python "${REPOSITORY_PATH}/scripts/export_run_artefacts.py"
+    else
+      echo "Skipping export of run artefacts for dev run"
+    fi
   else
     python "${REPOSITORY_PATH}/scripts/export_run_artefacts.py"
   fi
